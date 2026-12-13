@@ -48,6 +48,12 @@ private val PillHorizontalPadding = 6.dp
 /** Strong enough to smear scrolling content into an unreadable wash behind a pill. */
 private val PillBlurRadius = 16.dp
 
+/** Tint alpha over the blurred backdrop: the pill must stay see-through, unlike a card. */
+private const val GlassPillTintAlpha = 0.32f
+
+/** Ceiling for the user's card transparency, which is fully opaque by default. */
+private const val GlassPillMaxTintAlpha = 0.55f
+
 internal val isGlassTopAppBarActive: Boolean
     @Composable get() = koinInject<ThemeConfig>().isGlassTopAppBarEnabled && LocalBlurState.current != null
 
@@ -92,7 +98,13 @@ internal fun Modifier.glassTopBarSurface(): Modifier {
     val backdrop = LocalBlurState.current ?: return this
     val themeConfig = koinInject<ThemeConfig>()
     val isInDark = isInDarkTheme(themeConfig.forceDarkMode)
-    val containerColor = MaterialTheme.colorScheme.surfaceBright.copy(alpha = koinInject<CardConfig>().cardAlpha)
+    val cardConfig = koinInject<CardConfig>()
+    val tintAlpha = if (cardConfig.isCustomBackgroundEnabled) {
+        cardConfig.cardAlpha.coerceAtMost(GlassPillMaxTintAlpha)
+    } else {
+        GlassPillTintAlpha
+    }
+    val containerColor = MaterialTheme.colorScheme.surfaceBright.copy(alpha = tintAlpha)
 
     return dropShadow(
         shape = CircleShape,
