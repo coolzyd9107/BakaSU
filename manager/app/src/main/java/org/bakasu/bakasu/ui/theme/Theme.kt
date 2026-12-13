@@ -156,7 +156,7 @@ class ThemeConfig(
     var bottomBarStyle by mutableStateOf(BottomBarStyle.MATERIAL3_EXPRESSIVE)
     internal var preferGlassTopAppBar by mutableStateOf(false)
     val canEnableGlassTopAppBar: Boolean
-        get() = isEnableBlur && customBackgroundUri != null
+        get() = isEnableBlur
 
     val isGlassTopAppBarEnabled: Boolean
         get() = canEnableGlassTopAppBar && preferGlassTopAppBar

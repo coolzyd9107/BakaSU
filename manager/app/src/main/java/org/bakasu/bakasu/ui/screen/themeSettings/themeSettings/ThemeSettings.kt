@@ -695,7 +695,7 @@ private fun CustomBackgroundSection(
             },
         )
 
-        item(visible = state.isCustomBackgroundEnabled) {
+        item {
             SettingsSwitchWidget(
                 icon = Icons.TwoTone.BlurOn,
                 title = stringResource(R.string.settings_enable_glass_top_app_bar),
