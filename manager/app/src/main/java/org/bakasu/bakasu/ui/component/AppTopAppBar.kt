@@ -1,5 +1,7 @@
 package org.bakasu.bakasu.ui.component
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
@@ -24,6 +26,7 @@ import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.dropShadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.layout.onSizeChanged
@@ -49,10 +52,7 @@ private val PillHorizontalPadding = 6.dp
 private val PillBlurRadius = 16.dp
 
 /** Tint alpha over the blurred backdrop: the pill must stay see-through, unlike a card. */
-private const val GlassPillTintAlpha = 0.32f
-
-/** Ceiling for the user's card transparency, which is fully opaque by default. */
-private const val GlassPillMaxTintAlpha = 0.55f
+private const val GlassPillTintAlpha = 0.10f
 
 internal val isGlassTopAppBarActive: Boolean
     @Composable get() = koinInject<ThemeConfig>().isGlassTopAppBarEnabled && LocalBlurState.current != null
@@ -98,13 +98,9 @@ internal fun Modifier.glassTopBarSurface(): Modifier {
     val backdrop = LocalBlurState.current ?: return this
     val themeConfig = koinInject<ThemeConfig>()
     val isInDark = isInDarkTheme(themeConfig.forceDarkMode)
-    val cardConfig = koinInject<CardConfig>()
-    val tintAlpha = if (cardConfig.isCustomBackgroundEnabled) {
-        cardConfig.cardAlpha.coerceAtMost(GlassPillMaxTintAlpha)
-    } else {
-        GlassPillTintAlpha
-    }
-    val containerColor = MaterialTheme.colorScheme.surfaceBright.copy(alpha = tintAlpha)
+    // Deliberately independent from the card transparency: that value can be fully opaque,
+    // which turns the glass pill into a solid disc.
+    val containerColor = MaterialTheme.colorScheme.surfaceBright.copy(alpha = GlassPillTintAlpha)
 
     return dropShadow(
         shape = CircleShape,
@@ -125,6 +121,17 @@ internal fun Modifier.glassTopBarSurface(): Modifier {
             )
         },
         onDrawSurface = { drawRect(containerColor) },
+    ).border(
+        BorderStroke(
+            1.dp,
+            Brush.verticalGradient(
+                listOf(
+                    Color.White.copy(alpha = if (isInDark) 0.24f else 0.55f),
+                    Color.White.copy(alpha = if (isInDark) 0.05f else 0.12f),
+                ),
+            ),
+        ),
+        CircleShape,
     )
 }
 
