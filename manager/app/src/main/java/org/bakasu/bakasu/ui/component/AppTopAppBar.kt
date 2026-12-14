@@ -1,7 +1,5 @@
 package org.bakasu.bakasu.ui.component
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
@@ -25,9 +23,12 @@ import androidx.compose.material3.TopAppBarState
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.dropShadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -54,6 +55,10 @@ private val PillBlurRadius = 16.dp
 /** Tint alpha over the blurred backdrop: the pill must stay see-through, unlike a card. */
 private const val GlassPillTintAlpha = 0.10f
 
+/**
+ * The rim is a diagonal light gradient instead of a uniform border: a border looks drawn, while a
+ * highlight that only catches one side of the edge reads as a lit piece of glass.
+ */
 internal val isGlassTopAppBarActive: Boolean
     @Composable get() = koinInject<ThemeConfig>().isGlassTopAppBarEnabled && LocalBlurState.current != null
 
@@ -117,22 +122,27 @@ internal fun Modifier.glassTopBarSurface(): Modifier {
             blur(PillBlurRadius.toPx())
             lens(
                 refractionHeight = 12.dp.toPx(),
-                refractionAmount = 12.dp.toPx(),
+                refractionAmount = 14.dp.toPx(),
+                depthEffect = true,
+                chromaticAberration = 0.35f,
             )
         },
         onDrawSurface = { drawRect(containerColor) },
-    ).border(
-        BorderStroke(
-            1.dp,
-            Brush.verticalGradient(
-                listOf(
-                    Color.White.copy(alpha = if (isInDark) 0.24f else 0.55f),
-                    Color.White.copy(alpha = if (isInDark) 0.05f else 0.12f),
+    ).drawWithContent {
+        drawContent()
+        drawCircle(
+            brush = Brush.linearGradient(
+                colors = listOf(
+                    Color.White.copy(alpha = if (isInDark) 0.45f else 0.75f),
+                    Color.White.copy(alpha = if (isInDark) 0.02f else 0.10f),
                 ),
+                start = Offset.Zero,
+                end = Offset(size.width, size.height),
             ),
-        ),
-        CircleShape,
-    )
+            radius = (size.minDimension - 1.dp.toPx()) / 2f,
+            style = Stroke(width = 1.dp.toPx()),
+        )
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
